@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZeroTrace — Zero Data. Zero Trace. Full Intelligence.</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f5f0;
+    --accent: #00ff88;
+    --accent2: #00ccff;
+    --gray: #1a1a1a;
+    --gray2: #2a2a2a;
+    --muted: #666666;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-display);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.1s ease;
+    opacity: 0.5;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 24px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    backdrop-filter: blur(20px);
+    background: rgba(10,10,10,0.8);
+  }
+  .nav-logo {
+    font-size: 20px; font-weight: 800;
+    letter-spacing: -0.5px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 13px; font-family: var(--font-mono);
+    letter-spacing: 0.05em; text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta {
+    background: var(--accent); color: var(--black);
+    padding: 10px 24px; border-radius: 2px;
+    font-weight: 700; font-size: 13px;
+    text-decoration: none; letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .nav-cta:hover { background: var(--white); transform: translateY(-1px); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    padding: 120px 48px 80px;
+    position: relative; overflow: hidden;
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at center, black 20%, transparent 80%);
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,255,136,0.08);
+    border: 1px solid rgba(0,255,136,0.2);
+    padding: 6px 16px; border-radius: 2px;
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--accent); letter-spacing: 0.1em;
+    text-transform: uppercase; margin-bottom: 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--accent); border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  .hero h1 {
+    font-size: clamp(52px, 8vw, 112px);
+    font-weight: 800; line-height: 0.92;
+    letter-spacing: -3px;
+    max-width: 900px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--accent);
+  }
+
+  .hero-sub {
+    font-family: var(--font-mono);
+    font-size: 15px; color: var(--muted);
+    max-width: 480px; line-height: 1.7;
+    margin-top: 32px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-actions {
+    display: flex; gap: 16px; margin-top: 48px;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+  .btn-primary {
+    background: var(--accent); color: var(--black);
+    padding: 16px 40px; border-radius: 2px;
+    font-weight: 800; font-size: 14px;
+    text-decoration: none; letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,255,136,0.3); }
+  .btn-ghost {
+    border: 1px solid rgba(255,255,255,0.15); color: var(--white);
+    padding: 16px 40px; border-radius: 2px;
+    font-weight: 600; font-size: 14px;
+    text-decoration: none; letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .hero-stats {
+    display: flex; gap: 48px; margin-top: 72px;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+  .stat { display: flex; flex-direction: column; gap: 4px; }
+  .stat-num {
+    font-size: 32px; font-weight: 800;
+    color: var(--accent); letter-spacing: -1px;
+  }
+  .stat-label {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    overflow: hidden; border-top: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 16px 0; background: rgba(0,255,136,0.02);
+  }
+  .marquee {
+    display: flex; gap: 48px;
+    animation: marquee 20s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    font-family: var(--font-mono); font-size: 12px;
+    color: var(--muted); letter-spacing: 0.1em;
+    text-transform: uppercase; flex-shrink: 0;
+  }
+  .marquee-item span { color: var(--accent); margin-right: 16px; }
+
+  /* HOW IT WORKS */
+  .section { padding: 120px 48px; }
+  .section-label {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--accent); letter-spacing: 0.2em;
+    text-transform: uppercase; margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 800; letter-spacing: -2px;
+    line-height: 1; margin-bottom: 64px;
+  }
+
+  .steps {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .step {
+    background: var(--gray);
+    padding: 48px 40px;
+    position: relative; overflow: hidden;
+    transition: background 0.3s;
+  }
+  .step:hover { background: var(--gray2); }
+  .step::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .step:hover::before { opacity: 1; }
+  .step-num {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--accent); letter-spacing: 0.2em;
+    margin-bottom: 24px;
+  }
+  .step h3 { font-size: 22px; font-weight: 700; margin-bottom: 12px; }
+  .step p { font-family: var(--font-mono); font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+  /* FEATURES */
+  .features-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+  }
+  .feature {
+    background: var(--gray); padding: 48px;
+    display: flex; flex-direction: column; gap: 16px;
+    transition: background 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .feature:hover { background: var(--gray2); }
+  .feature-icon {
+    font-size: 32px; width: 64px; height: 64px;
+    background: rgba(0,255,136,0.06);
+    border: 1px solid rgba(0,255,136,0.15);
+    border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .feature h3 { font-size: 20px; font-weight: 700; }
+  .feature p { font-family: var(--font-mono); font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+  /* REDACTION TABLE */
+  .table-wrap {
+    background: var(--gray); border-radius: 2px; overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: rgba(0,255,136,0.06); }
+  th {
+    padding: 16px 24px; text-align: left;
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--accent); letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  td {
+    padding: 16px 24px;
+    font-family: var(--font-mono); font-size: 13px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--muted);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(0,255,136,0.02); color: var(--white); }
+  .redacted {
+    color: var(--accent); background: rgba(0,255,136,0.08);
+    padding: 2px 8px; border-radius: 2px; font-size: 11px;
+  }
+
+  /* CTA SECTION */
+  .cta-section {
+    padding: 120px 48px;
+    text-align: center;
+    background: linear-gradient(180deg, transparent, rgba(0,255,136,0.03));
+    border-top: 1px solid rgba(255,255,255,0.04);
+  }
+  .cta-section h2 {
+    font-size: clamp(40px, 6vw, 80px);
+    font-weight: 800; letter-spacing: -2px;
+    line-height: 0.95; margin-bottom: 24px;
+  }
+  .cta-section p {
+    font-family: var(--font-mono); font-size: 14px;
+    color: var(--muted); max-width: 400px;
+    margin: 0 auto 48px; line-height: 1.7;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 48px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-logo { font-size: 18px; font-weight: 800; }
+  .footer-logo span { color: var(--accent); }
+  .footer-copy {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--muted); letter-spacing: 0.05em;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-12px); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 100px 24px 60px; }
+    .hero h1 { font-size: 52px; letter-spacing: -2px; }
+    .hero-stats { gap: 32px; }
+    .section { padding: 80px 24px; }
+    .steps { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+    .hero-actions { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">⚡ Zero<span>Trace</span></div>
+  <ul class="nav-links">
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#privacy">Privacy</a></li>
+  </ul>
+  <a href="https://huggingface.co/spaces/HatRank/zerotrace" target="_blank" class="nav-cta">Launch App →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+
+  <div class="hero-badge">
+    <div class="badge-dot"></div>
+    Live on HuggingFace Spaces — Free Forever
+  </div>
+
+  <h1>Zero Data.<br><em>Zero Trace.</em><br>Full Intel.</h1>
+
+  <p class="hero-sub">
+    The AI agent that redacts your sensitive data before it ever reaches the model.
+    Built from an Android phone. Deployed in 20 minutes. Costs $0.
+  </p>
+
+  <div class="hero-actions">
+    <a href="https://huggingface.co/spaces/HatRank/zerotrace" target="_blank" class="btn-primary">
+      Try ZeroTrace Free →
+    </a>
+    <a href="#how" class="btn-ghost">See How It Works</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <span class="stat-num">0</span>
+      <span class="stat-label">Data leaked</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">5</span>
+      <span class="stat-label">Data types redacted</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">$0</span>
+      <span class="stat-label">Cost to run</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">∞</span>
+      <span class="stat-label">Uptime</span>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee">
+    <span class="marquee-item"><span>⚡</span>Zero Trace</span>
+    <span class="marquee-item"><span>//</span>Privacy First AI</span>
+    <span class="marquee-item"><span>⚡</span>Auto Redaction</span>
+    <span class="marquee-item"><span>//</span>Chat Memory</span>
+    <span class="marquee-item"><span>⚡</span>PDF Export</span>
+    <span class="marquee-item"><span>//</span>100% Free</span>
+    <span class="marquee-item"><span>⚡</span>Built on Android</span>
+    <span class="marquee-item"><span>//</span>Powered by Groq</span>
+    <span class="marquee-item"><span>⚡</span>Zero Trace</span>
+    <span class="marquee-item"><span>//</span>Privacy First AI</span>
+    <span class="marquee-item"><span>⚡</span>Auto Redaction</span>
+    <span class="marquee-item"><span>//</span>Chat Memory</span>
+    <span class="marquee-item"><span>⚡</span>PDF Export</span>
+    <span class="marquee-item"><span>//</span>100% Free</span>
+    <span class="marquee-item"><span>⚡</span>Built on Android</span>
+    <span class="marquee-item"><span>//</span>Powered by Groq</span>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="section-label">// Process</div>
+  <h2 class="section-title">How It<br>Works</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01 — INPUT</div>
+      <h3>You paste any text</h3>
+      <p>Email, message, document, note — anything. ZeroTrace accepts it all without judgment.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02 — REDACT</div>
+      <h3>Sensitive data is masked</h3>
+      <p>Locally and instantly. Emails, phones, IDs, credit cards, and secrets are replaced with safe placeholders — before the AI ever sees them.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03 — PROCESS</div>
+      <h3>AI does the work</h3>
+      <p>Only the sanitized text reaches the model. You get a full analysis, summary, reply draft, or privacy audit — with zero data exposure.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVACY TABLE -->
+<section class="section" id="privacy" style="padding-top:0">
+  <div class="section-label">// Redaction Engine</div>
+  <h2 class="section-title">What Gets<br>Protected</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Data Type</th>
+          <th>Example</th>
+          <th>After Redaction</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>📧 Email Address</td>
+          <td>john.doe@gmail.com</td>
+          <td><span class="redacted">[EMAIL_REDACTED]</span></td>
+        </tr>
+        <tr>
+          <td>📱 Phone Number</td>
+          <td>+1 (555) 123-4567</td>
+          <td><span class="redacted">[PHONE_REDACTED]</span></td>
+        </tr>
+        <tr>
+          <td>🏦 Bank Account / ID</td>
+          <td>1234567890123456</td>
+          <td><span class="redacted">[ID_NUMBER_REDACTED]</span></td>
+        </tr>
+        <tr>
+          <td>💳 Credit Card</td>
+          <td>4111-1111-1111-1111</td>
+          <td><span class="redacted">[CREDIT_CARD_REDACTED]</span></td>
+        </tr>
+        <tr>
+          <td>🔑 Password / Token</td>
+          <td>password=abc123!</td>
+          <td><span class="redacted">[SECRET_REDACTED]</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features" style="padding-top:0">
+  <div class="section-label">// Capabilities</div>
+  <h2 class="section-title">What ZeroTrace<br>Can Do</h2>
+  <div class="features-grid">
+    <div class="feature">
+      <div class="feature-icon">🔍</div>
+      <h3>Text Analysis</h3>
+      <p>Deep analysis of any text with actionable insights — emails, contracts, messages, documents. Privacy-safe by default.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">📝</div>
+      <h3>Smart Summarization</h3>
+      <p>Condense long documents into clear, digestible summaries. Perfect for meetings, reports, and long email threads.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">✉️</div>
+      <h3>Reply Drafting</h3>
+      <p>Generate professional reply drafts for any message. Saves time, sounds polished, leaks nothing.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🛡️</div>
+      <h3>Privacy Risk Audit</h3>
+      <p>Get a privacy risk score (1-10) and detailed recommendations. Know exactly what's exposed before you share anything.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">💬</div>
+      <h3>Chat with Memory</h3>
+      <p>Full conversational AI that remembers context across the session. Ask follow-up questions, refine requests, go deep.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">📄</div>
+      <h3>PDF Export</h3>
+      <p>Download any session — analysis, chat history, privacy report — as a clean, professional PDF report. One click.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Ready to go<br><em style="color:var(--accent);font-style:normal">traceless?</em></h2>
+  <p>Free forever. No signup required. Your data stays yours.</p>
+  <a href="https://huggingface.co/spaces/HatRank/zerotrace" target="_blank" class="btn-primary" style="display:inline-flex">
+    Launch ZeroTrace Now →
+  </a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">⚡ Zero<span>Trace</span></div>
+  <div class="footer-copy">Zero Data. Zero Trace. Full Intelligence. — Built from an Android phone.</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.left = mouseX - 6 + 'px';
+    cursor.style.top = mouseY - 6 + 'px';
+  });
+
+  function animateRing() {
+    ringX += (mouseX - ringX - 18) * 0.12;
+    ringY += (mouseY - ringY - 18) * 0.12;
+    ring.style.left = ringX + 'px';
+    ring.style.top = ringY + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  // Hover effect on interactive elements
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'scale(2)';
+      ring.style.transform = 'scale(1.5)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'scale(1)';
+      ring.style.transform = 'scale(1)';
+    });
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.step, .feature, .section-title').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(32px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
